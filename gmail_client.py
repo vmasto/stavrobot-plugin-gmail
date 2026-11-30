@@ -20,8 +20,13 @@ import requests
 
 PLUGIN_ROOT = Path(__file__).resolve().parent
 CONFIG_PATH = PLUGIN_ROOT / "config.json"
-# Stavrobot gives each run its own directory; older runners used /tmp/<plugin>.
-OUTPUT_DIR = Path(os.environ.get("STAVROBOT_TEMP_DIR", "/tmp/gmail"))
+# Stavrobot gives each run its own output directory in STAVROBOT_OUTPUT_DIR.
+# Runners before that only set STAVROBOT_TEMP_DIR, and older ones used /tmp/<plugin>.
+OUTPUT_DIR = Path(
+    os.environ.get("STAVROBOT_OUTPUT_DIR")
+    or os.environ.get("STAVROBOT_TEMP_DIR")
+    or "/tmp/gmail"
+)
 
 AUTHORIZE_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
@@ -392,8 +397,10 @@ def read_input(value, name: str = "attachment") -> tuple[str, bytes]:
             "run this call again on its own."
         )
     data = path.read_bytes()
-    # The plugin-runner puts input files in OUTPUT_DIR and sends back whatever is
+    # Older plugin-runners put input files in OUTPUT_DIR and send back whatever is
     # left there, so remove the input to keep it from coming back as an output.
+    # Newer runners write inputs to a separate STAVROBOT_INPUT_DIR, so this does
+    # not match there.
     if path.resolve().parent == OUTPUT_DIR.resolve():
         path.unlink()
     return path.name, data
