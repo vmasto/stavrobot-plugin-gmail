@@ -271,7 +271,7 @@ def test_create_draft_reply_threads_and_attaches(fake, tmp_path):
     )
     fake.routes[("GET", "messages/m1")] = Response(200, original)
     fake.routes[("POST", "upload/drafts")] = Response(200, {"id": "d1", "message": {"id": "m9", "threadId": "t1"}})
-    # The plugin-runner puts input files in OUTPUT_DIR, so the tool must remove them.
+    # Older plugin-runners put input files in OUTPUT_DIR, so the tool must remove them.
     gm.OUTPUT_DIR.mkdir()
     pdf = gm.OUTPUT_DIR / "menu.pdf"
     pdf.write_bytes(b"%PDF")
